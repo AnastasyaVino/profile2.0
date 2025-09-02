@@ -8,7 +8,6 @@ import org.springframework.web.bind.annotation.*;
 import ru.profile.dto.ProductsRequestDTO;
 import ru.profile.dto.ProductsResponseDTO;
 import ru.profile.mapper.ProductsMapper;
-import ru.profile.model.Products;
 import ru.profile.service.ProductsService;
 
 @Validated
@@ -25,11 +24,10 @@ public class ProductsController {
                 productsMapper.toProductsResponseDTO(productsService.getProducts(id)), HttpStatus.OK);
     }
 
-
-    @PostMapping ("")
-    public ResponseEntity<Long>  addProducts (@Valid @RequestBody ProductsRequestDTO productsRequestDTO){
+    @PostMapping("")
+    public ResponseEntity<Long> addProducts(@Valid @RequestBody ProductsRequestDTO productsRequestDTO){
         return new ResponseEntity<>(
-                productsService.addProducts(productsMapper.toProducts(productsRequestDTO)), HttpStatus.CREATED);
+                productsService.addProducts(productsRequestDTO), HttpStatus.CREATED);
     }
 
 
@@ -37,7 +35,7 @@ public class ProductsController {
     public ResponseEntity<Long> putProducts(@PathVariable(name = "id") Long id,
                                             @RequestBody ProductsRequestDTO productsRequestDTO) {
         return new ResponseEntity<>(
-                productsService.putProducts(id, productsMapper.toProducts(productsRequestDTO)), HttpStatus.OK);
+                productsService.putProducts(id, productsRequestDTO), HttpStatus.OK);
     }
 
 
@@ -47,4 +45,5 @@ public class ProductsController {
         productsService.delProducts(id);
         return new ResponseEntity<>(HttpStatus.OK);
     }
+
 }

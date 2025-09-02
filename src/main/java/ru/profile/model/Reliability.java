@@ -1,4 +1,4 @@
-package ru.profile.service;
+package ru.profile.model;
 
 import lombok.RequiredArgsConstructor;
 

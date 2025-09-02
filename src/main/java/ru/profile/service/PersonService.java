@@ -2,8 +2,12 @@ package ru.profile.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import ru.profile.dto.ContactPersonRequestDTO;
 import ru.profile.exception.EntityNotFoundException;
-import ru.profile.model.Contact_person;
+import ru.profile.mapper.PersonMapper;
+import ru.profile.model.Company;
+import ru.profile.model.ContactPerson;
+import ru.profile.repository.CompanyRepository;
 import ru.profile.repository.PersonRepository;
 
 @Service
@@ -11,28 +15,47 @@ import ru.profile.repository.PersonRepository;
 public class PersonService {
 
     private final PersonRepository personRepository;
+    private final CompanyRepository companyRepository;
+    private final PersonMapper personMapper;
 
-    public Contact_person getContact_person(Long id) {
+    public ContactPerson getContactPerson(Long id) {
 
         return personRepository.getPersonById(id).
-                orElseThrow(() -> new EntityNotFoundException("Contact_person with id" + id + "not found"));
+                orElseThrow(() -> new EntityNotFoundException("Контакт с id" + id + "не найден!"));
     }
 
-    public Long addContact_person(Contact_person contact_person) {
+    public  Long addContactPerson(ContactPersonRequestDTO dto) {
+        Company company = companyRepository.findById(dto.getIdCompany())
+                .orElseThrow(() -> new EntityNotFoundException("Контакт с id " + dto.getIdCompany() + " не найден!"));
 
-        return personRepository.save(contact_person).getId();
+        ContactPerson contactPerson = personMapper.toContactPerson(dto);
+        contactPerson.setCompany(company);
+
+        ContactPerson save = personRepository.save(contactPerson);
+        return save.getId();
     }
 
-    public Long putContact_person(Long id, Contact_person contact_person) {
-        if (!personRepository.existsById(id)) {
-            throw new EntityNotFoundException("Продукт с id" + id + "не найден!");
-        }
-        contact_person.setId(id);
-        return personRepository.save(contact_person).getId();
+    public Long putContactPerson(Long id, ContactPersonRequestDTO dto) {
+        ContactPerson existingPerson = personRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Контакт с id" + id + "не найден!"));
+
+        Company company = companyRepository.findById(dto.getIdCompany())
+                .orElseThrow(() -> new EntityNotFoundException("Конткт с id" + id + "не найден!"));
+
+        existingPerson.setNamePerson(dto.getNamePerson());
+        existingPerson.setLastnamePerson(dto.getLastnamePerson());
+        existingPerson.setPatronymicPerson(dto.getPatronymicPerson());
+        existingPerson.setPhonePerson(dto.getPhonePerson());
+        existingPerson.setDirectionPerson(dto.getDirectionPerson());
+        existingPerson.setCompany(company);
+
+        ContactPerson put = personRepository.save(existingPerson);
+        return put.getId();
     }
-    public void delContact_person(Long id) {
+
+    public void delContactPerson(Long id) {
         if (!personRepository.existsById(id)){
-            throw new EntityNotFoundException("Продукт с id" + id + "не найден!");
+            throw new EntityNotFoundException("Контакт с id" + id + "не найден!");
         }
 
         personRepository.deleteById(id);

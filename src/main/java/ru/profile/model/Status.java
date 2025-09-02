@@ -1,4 +1,4 @@
-package ru.profile.service;
+package ru.profile.model;
 
 public enum Status {
     WORK("Действующее"),

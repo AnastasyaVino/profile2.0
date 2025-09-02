@@ -16,5 +16,9 @@ public class Products {
     private Long id;
 
     @Column(name = "name_products")
-    private String name_products;
+    private String nameProducts;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_company", referencedColumnName = "id_company")
+    private Company company;
 }
